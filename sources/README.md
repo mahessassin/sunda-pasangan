@@ -17,7 +17,8 @@ pip install fonttools brotli
 cd sources
 python build_all.py "noto/NotoSansSundanese[wght].ttf" ../fonts/ttf
 python build_variable.py ../fonts/ttf ../fonts/variable/SundaPasanganVariable.ttf
-fonttools ttLib.woff2 compress -o ../fonts/webfonts/SundaPasanganVariable.woff2 ../fonts/variable/SundaPasanganVariable.ttf
+pyftsubset ../fonts/variable/SundaPasanganVariable.ttf --unicodes=U+0020,U+00A0,U+200C,U+200D,U+25CC,U+1B80-1BBF,U+1CC0-1CC7 \
+  --layout-features='*' --flavor=woff2 --output-file=../fonts/webfonts/SundaPasanganVariable.woff2
 ```
 
 Membangun keempat ketebalan butuh beberapa menit per ketebalan.

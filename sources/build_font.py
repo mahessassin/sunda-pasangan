@@ -58,9 +58,12 @@ PAMINGKAL_GAP = 60  # jarak tambahan pamingkal ᮡ → panéléng ᮦ
 
 FAMILY = "Sunda Pasangan"
 WEIGHTS = {"Regular": 400, "Medium": 500, "SemiBold": 600, "Bold": 700}
-VERSION = "1.100"
+VERSION = "1.101"
 
 CONSONANTS = list(range(0x1B8A, 0x1BA1)) + [0x1BAE, 0x1BAF, 0x1BBD]
+# huruf lain yang ikut dikerning optis dengan huruf dan pasangan: vokal mandiri
+# ᮃ–ᮉ serta reu ᮻ dan leu ᮼ (tidak punya pasangan sendiri)
+OTHER_LETTERS = list(range(0x1B83, 0x1B8A)) + [0x1BBB, 0x1BBC]
 VIRAMA = 0x1BAB
 PANELENG = 0x1BA6
 # rarangkén berdiri (bukan mark ber-anchor) yang ikut turun setelah pasangan
@@ -484,7 +487,8 @@ def mark_corrections(first, second, shift, slides=None, sides=("R", "L")):
 # Semua ketebalan harus punya struktur aturan yang sama agar bisa digabung
 # menjadi font variabel: build_all.py menyatukan kebutuhan koreksi semua
 # ketebalan (berkas JSON) lalu membangun ulang dengan daftar gabungan itu.
-firsts = list(pas) + list(pas.values())
+others = [cmap[cp] for cp in OTHER_LETTERS]
+firsts = list(pas) + list(pas.values()) + others
 pairs, corrections, slides, shifts = {}, {}, {}, {}
 for cp in CONSONANTS:
     ratio = TUCK_EXCEPT.get(cp, TUCK)
@@ -497,6 +501,15 @@ for cp in CONSONANTS:
             pairs[(first, second)] = (buildValue({"XAdvance": x}), None)
             for m, s in mark_slides(first, second, shift).items():
                 slides[(second, m)] = max(slides.get((second, m), 0), s)
+# huruf atau pasangan → vokal mandiri / ᮻ ᮼ (tanpa ini jarak sesudah pasangan
+# memakai lebar bawaan Noto dan terlalu jauh)
+for second in others:
+    for first in firsts:
+        shift = optical(first, second)
+        shifts[(first, second)] = shift
+        pairs[(first, second)] = (buildValue({"XAdvance": shift}), None)
+        for m, s in mark_slides(first, second, shift).items():
+            slides[(second, m)] = max(slides.get((second, m), 0), s)
 # panéléng ᮦ (tampil di depan hurufnya) → hurufnya: bawaan Noto sangat tidak
 # rata (36–240 unit, ᮦᮔ paling jauh). Samakan dengan jarak huruf biasa; juga
 # ᮦ yang turun di pasangan → pasangannya.
