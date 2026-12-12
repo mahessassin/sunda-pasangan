@@ -58,7 +58,7 @@ PAMINGKAL_GAP = 60  # jarak tambahan pamingkal ᮡ → panéléng ᮦ
 
 FAMILY = "Sunda Pasangan"
 WEIGHTS = {"Regular": 400, "Medium": 500, "SemiBold": 600, "Bold": 700}
-VERSION = "1.101"
+VERSION = "1.102"
 
 CONSONANTS = list(range(0x1B8A, 0x1BA1)) + [0x1BAE, 0x1BAF, 0x1BBD]
 # huruf lain yang ikut dikerning optis dengan huruf dan pasangan: vokal mandiri
@@ -520,6 +520,33 @@ for cp in CONSONANTS:
         pairs[(first, second)] = (buildValue({"XAdvance": shift}), None)
         for m, s in mark_slides(first, second, shift).items():
             slides[(second, m)] = max(slides.get((second, m), 0), s)
+# pasangan → panéléng suku kata berikutnya (C P.pas ᮦ C2): pasangan sudah
+# diselipkan ke kiri, jadi tanpa ini ᮦ menabrak pucuk pasangan
+for p_ in pas.values():
+    shift = optical(p_, paneleng)
+    shifts[(p_, paneleng)] = shift
+    pairs[(p_, paneleng)] = (buildValue({"XAdvance": shift}), None)
+# o / h / pamaéh yang turun mengikuti pasangan → huruf berikutnya: tanda yang
+# turun membuat huruf berikutnya terlalu jauh; samakan dengan jarak bila tanda
+# itu tidak turun (jarak bawaan Noto sesudah ᮧ ᮂ ᮪)
+for cp in (0x1BA7, 0x1B82, 0x1BAA):
+    s_, ls_ = cmap[cp], low[cmap[cp]]
+    for second in [cmap[c] for c in CONSONANTS] + others:
+        want, d = ink_gap(s_, second), ink_gap(ls_, second)
+        shift = max(-OPTICAL_TIGHTEN, min(OPTICAL_LOOSEN, round(want - d)))
+        shifts[(ls_, second)] = shift
+        pairs[(ls_, second)] = (buildValue({"XAdvance": shift}), None)
+        for m, sl_ in mark_slides(ls_, second, shift).items():
+            slides[(second, m)] = max(slides.get((second, m), 0), sl_)
+# angka ᮰–᮹: jarak bawaan Noto tidak rata (᮵᮷ bertumpuk, ᮱᮹ renggang);
+# ratakan ke median jarak antar-angka
+digits = [cmap[c] for c in range(0x1BB0, 0x1BBA)]
+_dg = sorted(ink_gap(a_, b_) for a_ in digits for b_ in digits)
+DIGIT_TARGET = _dg[len(_dg) // 2]
+for a_ in digits:
+    for b_ in digits:
+        shift = max(-OPTICAL_TIGHTEN, min(OPTICAL_LOOSEN, round(DIGIT_TARGET - ink_gap(a_, b_))))
+        pairs[(a_, b_)] = (buildValue({"XAdvance": shift}), None)
 # koreksi L (rarangkén huruf kiri vs huruf kanan) tidak bergantung pada geseran
 left_corr = {}
 for (first, second), shift in shifts.items():

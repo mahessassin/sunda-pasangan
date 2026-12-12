@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.102
+
+* Panéléng (ᮦ) after a pasangan no longer collides with the pasangan (e.g. ᮊ᮫ᮞᮦᮔ)
+* The gap after a pasangan followed by o (ᮧ), h (ᮂ) or pamaéh (᮪) is now the same as without a pasangan
+* A pasangan followed by pamaéh no longer overlaps the next letter when it has ra (ᮢ)
+* Even spacing between digits (᮰–᮹)
+
 ## 1.101
 
 * Optical kerning now also covers the independent vowels (ᮃ ᮄ ᮅ ᮆ ᮇ ᮈ ᮉ) and reu/leu (ᮻ ᮼ):
